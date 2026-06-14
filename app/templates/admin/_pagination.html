@@ -1,0 +1,15 @@
+{% if pagination.pages > 1 %}
+    <nav class="pagination-bar" aria-label="Pagination">
+        {% if pagination.has_prev %}
+            <a class="pill-link" href="{{ pagination.prev_url }}">Previous</a>
+        {% endif %}
+        <div class="pagination-links">
+            {% for link in pagination.page_links %}
+                <a class="pagination-link {% if link.current %}active{% endif %}" href="{{ link.url }}">{{ link.number }}</a>
+            {% endfor %}
+        </div>
+        {% if pagination.has_next %}
+            <a class="pill-link" href="{{ pagination.next_url }}">Next</a>
+        {% endif %}
+    </nav>
+{% endif %}

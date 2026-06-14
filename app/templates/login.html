@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Email Login | SocialFace{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Access</p>
+        <h1 class="page-title">Welcome back.</h1>
+        <p class="page-copy">Sign in with your email and password, or switch to face login if your profile is already registered.</p>
+    </div>
+</section>
+
+<section class="grid-hero">
+    <article class="panel">
+        <p class="eyebrow">Email access</p>
+        <h2>Login with email and password</h2>
+        <form class="field-grid" method="post">
+            <label>
+                Email
+                <input type="email" name="email" required>
+            </label>
+            <label>
+                Password
+                <input type="password" name="password" required>
+            </label>
+            <button class="button" type="submit">Login</button>
+        </form>
+    </article>
+    <aside class="panel">
+        <h3>Prefer Face ID?</h3>
+        <p class="muted">If you registered a face profile, you can sign in with webcam capture or a fresh image instead.</p>
+        <div class="hero-actions">
+            <a class="button button-secondary" href="{{ url_for('auth.face_login') }}">Open face login</a>
+            <a class="button" href="{{ url_for('auth.signup') }}">Create account</a>
+        </div>
+    </aside>
+</section>
+{% endblock %}

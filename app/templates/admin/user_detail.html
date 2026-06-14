@@ -1,0 +1,92 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}@{{ managed_user.username }} | Admin | SocialFace{% endblock %}
+
+{% block admin_content %}
+<section class="admin-grid-2 detail-grid">
+    <article class="panel admin-card">
+        <p class="eyebrow">Account record</p>
+        <h1 class="admin-page-title">@{{ managed_user.username }}</h1>
+        <p class="muted">Joined {{ managed_user.joined_at.strftime('%b %d, %Y %H:%M') }}</p>
+        <div class="admin-metric-mini-grid">
+            <div class="metric-pill"><span>Posts</span><strong>{{ activity.posts }}</strong></div>
+            <div class="metric-pill"><span>Comments</span><strong>{{ activity.comments }}</strong></div>
+            <div class="metric-pill"><span>Sent</span><strong>{{ activity.sent_messages }}</strong></div>
+            <div class="metric-pill"><span>Received</span><strong>{{ activity.received_messages }}</strong></div>
+            <div class="metric-pill"><span>Connections</span><strong>{{ activity.connections }}</strong></div>
+        </div>
+        <div class="status-stack split-status">
+            {% if managed_user.is_admin %}<span class="status-badge cool">Admin</span>{% endif %}
+            {% if managed_user.is_suspended %}
+                <span class="status-badge danger">Suspended</span>
+            {% else %}
+                <span class="status-badge success">Active</span>
+            {% endif %}
+        </div>
+        <p>{{ managed_user.bio or 'No bio provided.' }}</p>
+        <div class="inline-actions admin-actions">
+            <form action="{{ url_for('admin.toggle_user_suspension', user_id=managed_user.id) }}" method="post" onsubmit="return confirm('Change this user suspension state?');">
+                <button class="button button-secondary" type="submit">{% if managed_user.is_suspended %}Unsuspend{% else %}Suspend{% endif %}</button>
+            </form>
+            <form action="{{ url_for('admin.delete_user', user_id=managed_user.id) }}" method="post" onsubmit="return confirm('Delete this user and related content? This cannot be undone.');">
+                <button class="button button-danger" type="submit">Delete user</button>
+            </form>
+        </div>
+    </article>
+
+    <aside class="panel admin-card">
+        <p class="eyebrow">Edit account</p>
+        <h3>Update identity and privileges</h3>
+        <form class="field-grid" method="post">
+            <label>
+                Name
+                <input name="name" value="{{ managed_user.name }}">
+            </label>
+            <label>
+                Username
+                <input name="username" value="{{ managed_user.username }}">
+            </label>
+            <label>
+                Email
+                <input name="email" value="{{ managed_user.email }}">
+            </label>
+            <label>
+                Bio
+                <textarea name="bio">{{ managed_user.bio }}</textarea>
+            </label>
+            <label class="check-row">
+                <input type="checkbox" name="is_admin" {% if managed_user.is_admin %}checked{% endif %}>
+                <span>Grant admin access</span>
+            </label>
+            <label class="check-row">
+                <input type="checkbox" name="is_suspended" {% if managed_user.is_suspended %}checked{% endif %}>
+                <span>Suspend account</span>
+            </label>
+            <button class="button" type="submit">Save changes</button>
+        </form>
+    </aside>
+</section>
+
+<section class="panel admin-card">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Recent activity</p>
+            <h3>Latest posts</h3>
+        </div>
+        <a class="pill-link" href="{{ url_for('social.profile', username=managed_user.username) }}">Open public profile</a>
+    </div>
+    <div class="admin-list">
+        {% for post in recent_posts %}
+            <div class="admin-list-row stacked">
+                <div class="admin-list-copy">
+                    <div class="muted">{{ post.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+                    <p>{{ post.body or 'Media-only post.' }}</p>
+                </div>
+                <span class="status-badge neutral">{{ post.media_type }}</span>
+            </div>
+        {% else %}
+            <p class="muted">This user has not posted yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

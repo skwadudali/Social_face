@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Requests | SocialFace{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-wide">
+    <div>
+        <p class="eyebrow">Network control</p>
+        <h1 class="page-title">Manage who can connect and message you.</h1>
+        <p class="page-copy">Review incoming requests, track the ones you already sent, and jump into chats with accepted connections.</p>
+    </div>
+    <div class="hero-stat-band">
+        <div class="hero-stat-card">
+            <span>Incoming</span>
+            <strong>{{ incoming|length }}</strong>
+        </div>
+        <div class="hero-stat-card">
+            <span>Connected</span>
+            <strong>{{ connections|length }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="triple-grid">
+    <article class="panel">
+        <p class="eyebrow">Incoming</p>
+        <h2>Requests waiting for a decision</h2>
+        <div class="user-list">
+            {% for item in incoming %}
+                <div class="user-tile">
+                    <div>
+                        <strong>@{{ item.sender.username }}</strong>
+                        <div class="muted">{{ item.sender.name }}</div>
+                    </div>
+                    <div class="inline-actions">
+                        <form action="{{ url_for('social.accept_request', request_id=item.id) }}" method="post">
+                            <button class="pill-button" type="submit">Accept</button>
+                        </form>
+                        <form action="{{ url_for('social.reject_request', request_id=item.id) }}" method="post">
+                            <button class="pill-button pill-button-muted" type="submit">Reject</button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <p class="muted">No pending incoming requests.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel">
+        <p class="eyebrow">Outgoing</p>
+        <h2>Requests you sent</h2>
+        <div class="user-list">
+            {% for item in outgoing %}
+                <div class="user-tile">
+                    <div>
+                        <strong>@{{ item.receiver.username }}</strong>
+                        <div class="muted">Waiting for response</div>
+                    </div>
+                </div>
+            {% else %}
+                <p class="muted">No outgoing pending requests.</p>
+            {% endfor %}
+        </div>
+        <h3>Connections</h3>
+        <div class="user-list">
+            {% for user in connections %}
+                <div class="user-tile">
+                    <div>
+                        <strong>@{{ user.username }}</strong>
+                        <div class="muted">Connected</div>
+                    </div>
+                    <a class="pill-link" href="{{ url_for('social.chat', username=user.username) }}">Message</a>
+                </div>
+            {% else %}
+                <p class="muted">No accepted connections yet.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    <aside class="panel">
+        <p class="eyebrow">Discover</p>
+        <h2>Find more members</h2>
+        <div class="user-list">
+            {% for user in suggestions %}
+                {% if user.id != current_user.id %}
+                    <div class="user-tile">
+                        <div>
+                            <strong>@{{ user.username }}</strong>
+                            <div class="muted">{{ user.name }}</div>
+                        </div>
+                        {% if not current_user.is_connected_with(user.id) and not current_user.pending_request_with(user.id) %}
+                            <form action="{{ url_for('social.send_request', user_id=user.id) }}" method="post">
+                                <button class="pill-button" type="submit">Connect</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <p class="muted">No members available.</p>
+            {% endfor %}
+        </div>
+    </aside>
+</section>
+{% endblock %}

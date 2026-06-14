@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Too Large | SocialFace{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">Upload limit reached</p>
+    <h2>Your upload was too large</h2>
+    <p class="muted">This app currently accepts uploads up to 100 MB.</p>
+    <p>Try a smaller image or video, or use webcam capture again if you are registering or verifying a face.</p>
+    <div class="hero-actions">
+        <a class="button" href="{{ request.referrer or url_for('social.feed') if current_user.is_authenticated else url_for('index') }}">Go back</a>
+    </div>
+</section>
+{% endblock %}

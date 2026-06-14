@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Face Login | SocialFace{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Biometric access</p>
+        <h1 class="page-title">Sign in with your registered face.</h1>
+        <p class="page-copy">Upload a current photo or capture one from your webcam to verify it against the face profile stored for your account.</p>
+    </div>
+</section>
+
+<section class="grid-hero">
+    <article class="panel">
+        <p class="eyebrow">Face ID login</p>
+        <h2>Login with your registered face</h2>
+        <form class="field-grid" method="post" enctype="multipart/form-data">
+            <label>
+                Upload current face photo
+                <input type="file" name="face_photo" accept=".png,.jpg,.jpeg,.webp">
+            </label>
+            <input type="hidden" name="camera_image" data-camera-image>
+            <button class="button" type="submit">Verify face</button>
+        </form>
+    </article>
+    <aside class="panel camera-box" data-camera-root>
+        <h3>Use your webcam</h3>
+        <p class="muted">Capture a fresh image and submit it to verify your identity.</p>
+        <video class="camera-preview" data-camera-video playsinline muted></video>
+        <canvas class="camera-canvas" data-camera-canvas></canvas>
+        <p class="muted" data-camera-status>Start the camera to capture a login photo.</p>
+        <div class="hero-actions">
+            <button class="button button-secondary" type="button" data-camera-start>Start camera</button>
+            <button class="button" type="button" data-camera-capture>Capture face</button>
+        </div>
+    </aside>
+</section>
+{% endblock %}

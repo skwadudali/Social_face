@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account | SocialFace{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">Onboarding</p>
+        <h1 class="page-title">Create your account.</h1>
+        <p class="page-copy">Set up your profile, add a face registration, and join the network with both password and face-based access available.</p>
+    </div>
+</section>
+
+<section class="grid-hero">
+    <article class="panel">
+        <p class="eyebrow">Registration</p>
+        <h2>Create your account</h2>
+        <p class="muted">Enter your basic profile details and provide one clear face image for future face login.</p>
+        <form class="field-grid" method="post" enctype="multipart/form-data">
+            <div class="split-fields">
+                <label>
+                    Name
+                    <input name="name" required>
+                </label>
+                <label>
+                    Username
+                    <input name="username" required>
+                </label>
+            </div>
+            <div class="split-fields">
+                <label>
+                    Email
+                    <input type="email" name="email" required>
+                </label>
+                <label>
+                    Password
+                    <input type="password" name="password" required>
+                </label>
+            </div>
+            <label>
+                Bio
+                <textarea name="bio" placeholder="Tell people who you are."></textarea>
+            </label>
+            <label>
+                Upload face photo
+                <input type="file" name="face_photo" accept=".png,.jpg,.jpeg,.webp">
+            </label>
+            <input type="hidden" name="camera_image" data-camera-image>
+            <button class="button" type="submit">Create account</button>
+        </form>
+    </article>
+    <aside class="panel camera-box" data-camera-root>
+        <h3>Capture from webcam</h3>
+        <p class="muted">You can capture a face image here instead of uploading a file from disk.</p>
+        <video class="camera-preview" data-camera-video playsinline muted></video>
+        <canvas class="camera-canvas" data-camera-canvas></canvas>
+        <p class="muted" data-camera-status>Start the camera to capture a registration photo.</p>
+        <div class="hero-actions">
+            <button class="button button-secondary" type="button" data-camera-start>Start camera</button>
+            <button class="button" type="button" data-camera-capture>Capture face</button>
+        </div>
+    </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Admin Requests | SocialFace{% endblock %}
+
+{% block admin_content %}
+<section class="panel admin-card">
+    <div class="section-head stacked-head">
+        <div>
+            <p class="eyebrow">Network permissions</p>
+            <h1 class="admin-page-title">Connection Requests</h1>
+            <p class="muted">Review relationship state, correct bad statuses, and watch pending growth.</p>
+        </div>
+        <form class="admin-filters" method="get">
+            <input type="search" name="q" value="{{ search_term }}" placeholder="Search sender or receiver">
+            <select name="status">
+                <option value="all" {% if status == 'all' %}selected{% endif %}>All statuses</option>
+                <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="accepted" {% if status == 'accepted' %}selected{% endif %}>Accepted</option>
+                <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+            <select name="sort">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+                <option value="responded" {% if sort == 'responded' %}selected{% endif %}>Recently responded</option>
+            </select>
+            <button class="button" type="submit">Apply</button>
+        </form>
+    </div>
+
+    <div class="admin-list">
+        {% for request_item in requests_list %}
+            <article class="admin-list-row panel-flat">
+                <div>
+                    <strong>@{{ request_item.sender.username }} to @{{ request_item.receiver.username }}</strong>
+                    <div class="muted">Created {{ request_item.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+                </div>
+                <div class="inline-actions admin-actions">
+                    <span class="status-badge {% if request_item.status == 'accepted' %}success{% elif request_item.status == 'rejected' %}danger{% else %}warm{% endif %}">{{ request_item.status }}</span>
+                    <form action="{{ url_for('admin.update_request_status', request_id=request_item.id) }}" method="post">
+                        <input type="hidden" name="status" value="accepted">
+                        <button class="pill-button button-secondary" type="submit">Accept</button>
+                    </form>
+                    <form action="{{ url_for('admin.update_request_status', request_id=request_item.id) }}" method="post">
+                        <input type="hidden" name="status" value="rejected">
+                        <button class="pill-button button-danger" type="submit">Reject</button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <div class="admin-empty">
+                <h3>No requests matched this view</h3>
+                <p class="muted">There are no connection requests for the current filter.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% include "admin/_pagination.html" %}
+</section>
+{% endblock %}

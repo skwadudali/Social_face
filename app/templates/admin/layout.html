@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-shell">
+    <aside class="admin-sidebar panel">
+        <div class="admin-sidebar-head">
+            <p class="eyebrow">Operations</p>
+            <h2>SocialFace Control</h2>
+            <p class="muted">High-clarity moderation, member oversight, and content operations.</p>
+        </div>
+        <nav class="admin-nav">
+            <a class="admin-nav-link {% if active_section == 'dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <a class="admin-nav-link {% if active_section == 'users' %}active{% endif %}" href="{{ url_for('admin.users') }}">Users</a>
+            <a class="admin-nav-link {% if active_section == 'posts' %}active{% endif %}" href="{{ url_for('admin.posts') }}">Posts</a>
+            <a class="admin-nav-link {% if active_section == 'comments' %}active{% endif %}" href="{{ url_for('admin.comments') }}">Comments</a>
+            <a class="admin-nav-link {% if active_section == 'requests' %}active{% endif %}" href="{{ url_for('admin.requests_admin') }}">Requests</a>
+            <a class="admin-nav-link {% if active_section == 'messages' %}active{% endif %}" href="{{ url_for('admin.messages') }}">Messages</a>
+            <a class="admin-nav-link {% if active_section == 'faces' %}active{% endif %}" href="{{ url_for('admin.faces') }}">Face Profiles</a>
+        </nav>
+    </aside>
+
+    <div class="admin-main">
+        {% block admin_content %}{% endblock %}
+    </div>
+</section>
+{% endblock %}

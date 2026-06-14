@@ -1,0 +1,84 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Admin Users | SocialFace{% endblock %}
+
+{% block admin_content %}
+<section class="panel admin-card">
+    <div class="section-head stacked-head">
+        <div>
+            <p class="eyebrow">Member control</p>
+            <h1 class="admin-page-title">Users</h1>
+            <p class="muted">Search, sort, suspend, and inspect platform members.</p>
+        </div>
+        <form class="admin-filters" method="get">
+            <input type="search" name="q" value="{{ search_term }}" placeholder="Search name, username, or email">
+            <select name="status">
+                <option value="all" {% if status == 'all' %}selected{% endif %}>All statuses</option>
+                <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+                <option value="suspended" {% if status == 'suspended' %}selected{% endif %}>Suspended</option>
+                <option value="admins" {% if status == 'admins' %}selected{% endif %}>Admins</option>
+            </select>
+            <select name="sort">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+                <option value="username" {% if sort == 'username' %}selected{% endif %}>Username</option>
+                <option value="email" {% if sort == 'email' %}selected{% endif %}>Email</option>
+            </select>
+            <button class="button" type="submit">Apply</button>
+        </form>
+    </div>
+
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Identity</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>
+                            <strong>{{ user.name }}</strong>
+                            <div class="muted">@{{ user.username }} · {{ user.email }}</div>
+                        </td>
+                        <td>
+                            <div class="status-stack">
+                                {% if user.is_admin %}<span class="status-badge cool">Admin</span>{% endif %}
+                                {% if user.is_suspended %}
+                                    <span class="status-badge danger">Suspended</span>
+                                {% else %}
+                                    <span class="status-badge success">Active</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>{{ user.joined_at.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            <div class="inline-actions admin-actions">
+                                <a class="pill-link" href="{{ url_for('admin.user_detail', user_id=user.id) }}">Inspect</a>
+                                <form action="{{ url_for('admin.toggle_user_suspension', user_id=user.id) }}" method="post" onsubmit="return confirm('Change this user suspension state?');">
+                                    <button class="pill-button {% if user.is_suspended %}button-secondary{% endif %}" type="submit">{% if user.is_suspended %}Unsuspend{% else %}Suspend{% endif %}</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="admin-empty">
+                                <h3>No users matched this view</h3>
+                                <p class="muted">Try a broader search or reset the current filters.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include "admin/_pagination.html" %}
+</section>
+{% endblock %}

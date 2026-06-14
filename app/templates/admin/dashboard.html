@@ -1,0 +1,130 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Admin Dashboard | SocialFace{% endblock %}
+
+{% block admin_content %}
+<section class="page-hero admin-hero">
+    <div>
+        <p class="eyebrow">Admin command</p>
+        <h1 class="page-title">Platform health, moderation activity, and member management.</h1>
+        <p class="page-copy">Track the current state of the network, review recent activity, and handle moderation from one admin workspace.</p>
+    </div>
+    <div class="admin-badge-stack">
+        <span class="status-badge warm">{{ stats.pending_requests }} pending approvals</span>
+        <span class="status-badge cool">{{ stats.total_faces }} face registrations</span>
+    </div>
+</section>
+
+<section class="admin-metric-grid">
+    <article class="admin-metric-card panel"><span>Users</span><strong>{{ stats.total_users }}</strong><small>{{ stats.new_users_today }} joined today</small></article>
+    <article class="admin-metric-card panel"><span>Posts</span><strong>{{ stats.total_posts }}</strong><small>Live across the feed</small></article>
+    <article class="admin-metric-card panel"><span>Comments</span><strong>{{ stats.total_comments }}</strong><small>Conversation volume</small></article>
+    <article class="admin-metric-card panel"><span>Messages</span><strong>{{ stats.total_messages }}</strong><small>Private exchanges</small></article>
+    <article class="admin-metric-card panel"><span>Requests</span><strong>{{ stats.pending_requests }}</strong><small>Still awaiting action</small></article>
+    <article class="admin-metric-card panel"><span>Face Profiles</span><strong>{{ stats.total_faces }}</strong><small>Login registrations</small></article>
+</section>
+
+<section class="admin-grid-2">
+    <article class="panel admin-card">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">New members</p>
+                <h3>Recent signups</h3>
+            </div>
+            <a class="pill-link" href="{{ url_for('admin.users') }}">Open users</a>
+        </div>
+        <div class="admin-list">
+            {% for user in recent_users %}
+                <div class="admin-list-row">
+                    <div>
+                        <strong>@{{ user.username }}</strong>
+                        <div class="muted">{{ user.name }} · {{ user.joined_at.strftime('%b %d, %Y %H:%M') }}</div>
+                    </div>
+                    <div class="inline-actions">
+                        {% if user.is_admin %}<span class="status-badge cool">Admin</span>{% endif %}
+                        {% if user.is_suspended %}<span class="status-badge danger">Suspended</span>{% endif %}
+                        <a class="pill-link" href="{{ url_for('admin.user_detail', user_id=user.id) }}">Inspect</a>
+                    </div>
+                </div>
+            {% else %}
+                <p class="muted">No users yet.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel admin-card">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Creator momentum</p>
+                <h3>Most active posters</h3>
+            </div>
+            <a class="pill-link" href="{{ url_for('admin.posts') }}">Review posts</a>
+        </div>
+        <div class="admin-list">
+            {% for user, post_count in top_posters %}
+                <div class="admin-list-row">
+                    <div>
+                        <strong>@{{ user.username }}</strong>
+                        <div class="muted">{{ user.name }}</div>
+                    </div>
+                    <span class="status-badge {% if loop.first %}warm{% else %}neutral{% endif %}">{{ post_count }} posts</span>
+                </div>
+            {% else %}
+                <p class="muted">No posting activity yet.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="admin-grid-2">
+    <article class="panel admin-card">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Feed watch</p>
+                <h3>Recent posts</h3>
+            </div>
+            <a class="pill-link" href="{{ url_for('admin.posts') }}">Moderate</a>
+        </div>
+        <div class="admin-list">
+            {% for post in recent_posts %}
+                <div class="admin-list-row stacked">
+                    <div class="admin-list-copy">
+                        <strong>@{{ post.author.username }}</strong>
+                        <div class="muted">{{ post.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+                        <p>{{ post.body or 'Media-only post.' }}</p>
+                    </div>
+                    <div class="inline-actions">
+                        {% if post.created_at >= recent_threshold %}<span class="status-badge warm">Fresh</span>{% endif %}
+                        <span class="status-badge neutral">{{ post.media_type }}</span>
+                    </div>
+                </div>
+            {% else %}
+                <p class="muted">No posts available.</p>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel admin-card">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Privacy lane</p>
+                <h3>Unread message metadata</h3>
+            </div>
+            <a class="pill-link" href="{{ url_for('admin.messages') }}">Open messages</a>
+        </div>
+        <div class="admin-list">
+            {% for message in unread_messages %}
+                <div class="admin-list-row">
+                    <div>
+                        <strong>@{{ message.sender.username }} to @{{ message.receiver.username }}</strong>
+                        <div class="muted">{{ message.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+                    </div>
+                    <span class="status-badge danger">Unread</span>
+                </div>
+            {% else %}
+                <p class="muted">No unread messages right now.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

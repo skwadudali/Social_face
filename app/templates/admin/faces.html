@@ -1,0 +1,58 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Admin Face Profiles | SocialFace{% endblock %}
+
+{% block admin_content %}
+<section class="panel admin-card">
+    <div class="section-head stacked-head">
+        <div>
+            <p class="eyebrow">Identity controls</p>
+            <h1 class="admin-page-title">Face Profiles</h1>
+            <p class="muted">Preview registered face assets, spot missing files, and remove bad registrations.</p>
+        </div>
+        <form class="admin-filters" method="get">
+            <input type="search" name="q" value="{{ search_term }}" placeholder="Search member or file path">
+            <select name="health">
+                <option value="all" {% if health == 'all' %}selected{% endif %}>All files</option>
+                <option value="healthy" {% if health == 'healthy' %}selected{% endif %}>Existing files</option>
+                <option value="missing" {% if health == 'missing' %}selected{% endif %}>Missing files</option>
+            </select>
+            <select name="sort">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+            </select>
+            <button class="button" type="submit">Apply</button>
+        </form>
+    </div>
+
+    <div class="admin-face-grid">
+        {% for face in faces %}
+            <article class="panel admin-face-card">
+                {% if face.preview_path and face.file_exists %}
+                    <img class="admin-face-preview" src="{{ url_for('static', filename=face.preview_path) }}" alt="Registered face preview">
+                {% else %}
+                    <div class="admin-face-preview missing-preview">Preview unavailable</div>
+                {% endif %}
+                <div class="admin-list-copy">
+                    <strong>@{{ face.record.user.username }}</strong>
+                    <div class="muted">{{ face.record.user.name }}</div>
+                    <div class="muted">{{ face.record.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+                </div>
+                <div class="inline-actions admin-actions">
+                    <span class="status-badge {% if face.file_exists %}success{% else %}danger{% endif %}">{% if face.file_exists %}Healthy{% else %}Missing{% endif %}</span>
+                    <form action="{{ url_for('admin.delete_face', face_id=face.record.id) }}" method="post" onsubmit="return confirm('Delete this face registration?');">
+                        <button class="pill-button button-danger" type="submit">Remove</button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <div class="admin-empty">
+                <h3>No face profiles matched this view</h3>
+                <p class="muted">Try a different filter or search term.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% include "admin/_pagination.html" %}
+</section>
+{% endblock %}

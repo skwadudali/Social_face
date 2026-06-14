@@ -1,0 +1,45 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Admin Comments | SocialFace{% endblock %}
+
+{% block admin_content %}
+<section class="panel admin-card">
+    <div class="section-head stacked-head">
+        <div>
+            <p class="eyebrow">Conversation watch</p>
+            <h1 class="admin-page-title">Comments</h1>
+            <p class="muted">Track conversation quality and remove inappropriate replies quickly.</p>
+        </div>
+        <form class="admin-filters" method="get">
+            <input type="search" name="q" value="{{ search_term }}" placeholder="Search comment text or author">
+            <select name="sort">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+            </select>
+            <button class="button" type="submit">Apply</button>
+        </form>
+    </div>
+
+    <div class="admin-list">
+        {% for comment in comments %}
+            <article class="admin-list-row stacked panel-flat">
+                <div class="admin-list-copy">
+                    <strong>@{{ comment.author.username }}</strong>
+                    <div class="muted">On post #{{ comment.post_id }} · {{ comment.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+                    <p>{{ comment.body }}</p>
+                </div>
+                <form action="{{ url_for('admin.delete_comment', comment_id=comment.id) }}" method="post" onsubmit="return confirm('Delete this comment?');">
+                    <button class="pill-button button-danger" type="submit">Delete</button>
+                </form>
+            </article>
+        {% else %}
+            <div class="admin-empty">
+                <h3>No comments matched this view</h3>
+                <p class="muted">Try a different search term.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% include "admin/_pagination.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Messages | SocialFace{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-wide">
+    <div>
+        <p class="eyebrow">Direct messages</p>
+        <h1 class="page-title">Private conversations with approved connections.</h1>
+        <p class="page-copy">Only accepted connections can message each other, which keeps inbox access limited to people you approved.</p>
+    </div>
+    <div class="hero-stat-band">
+        <div class="hero-stat-card">
+            <span>Connected people</span>
+            <strong>{{ connections|length }}</strong>
+        </div>
+        <div class="hero-stat-card">
+            <span>Active thread</span>
+            <strong>{% if selected_user %}@{{ selected_user.username }}{% else %}None{% endif %}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="messages-grid">
+    <aside class="panel">
+        <p class="eyebrow">Connections</p>
+        <h2>Direct messages</h2>
+        <div class="user-list">
+            {% for user in connections %}
+                <a class="user-tile user-link" href="{{ url_for('social.chat', username=user.username) }}">
+                    <div>
+                        <strong>@{{ user.username }}</strong>
+                        <div class="muted">{{ user.name }}</div>
+                    </div>
+                </a>
+            {% else %}
+                <p class="muted">Accept a request before messaging.</p>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <article class="panel">
+        {% if selected_user %}
+            <p class="eyebrow">Chat</p>
+            <h2>@{{ selected_user.username }}</h2>
+            <div class="message-thread">
+                {% for message in messages %}
+                    <div class="message-bubble {% if message.sender_id == current_user.id %}mine{% endif %}">
+                        <strong>@{{ message.sender.username }}</strong>
+                        <p>{{ message.body }}</p>
+                        <span class="muted">{{ message.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+                    </div>
+                {% else %}
+                    <p class="muted">No messages yet.</p>
+                {% endfor %}
+            </div>
+            <form class="inline-form" method="post">
+                <input name="body" placeholder="Write a message">
+                <button class="pill-button" type="submit">Send</button>
+            </form>
+        {% else %}
+            <p class="eyebrow">Select a chat</p>
+            <h2>Choose a connected user</h2>
+            <p class="muted">Open any accepted connection from the left to view or send messages.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

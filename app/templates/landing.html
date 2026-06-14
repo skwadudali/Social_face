@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SocialFace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="landing-shell">
+        <section class="landing-marquee">
+            <span>Face-secured access</span>
+            <span>Approval-based messaging</span>
+            <span>Private community feed</span>
+        </section>
+        <section class="landing-grid">
+            <article class="hero-card hero-card-main">
+                <p class="eyebrow">Private social network</p>
+                <h1>SocialFace</h1>
+                <p class="hero-copy">A private social app built for smaller circles, with face sign-in, personal profiles, media posts, and controlled messaging between connected members.</p>
+                <div class="hero-actions">
+                    <a class="button" href="{{ url_for('auth.signup') }}">Create account</a>
+                    <a class="button button-secondary" href="{{ url_for('auth.face_login') }}">Face login</a>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-pill">
+                        <strong>Face sign-in</strong>
+                        <span>Use webcam capture or an uploaded photo to log in</span>
+                    </div>
+                    <div class="metric-pill">
+                        <strong>Posts and media</strong>
+                        <span>Share updates with text, images, and short videos</span>
+                    </div>
+                    <div class="metric-pill">
+                        <strong>Protected chat</strong>
+                        <span>Messaging opens only after a connection is accepted</span>
+                    </div>
+                </div>
+            </article>
+
+            <aside class="hero-card hero-card-visual">
+                <img class="hero-illustration" src="{{ url_for('static', filename='illustrations/socialface-scene.svg') }}" alt="Abstract SocialFace illustration">
+                <div class="visual-badge visual-badge-top">
+                    <span>Identity check</span>
+                    <strong>Haar + LBPH</strong>
+                </div>
+                <div class="visual-badge visual-badge-bottom">
+                    <span>Messaging control</span>
+                    <strong>Requests before chat</strong>
+                </div>
+            </aside>
+        </section>
+
+        <section class="feature-band">
+            <article class="feature-card accent-coral">
+                <p class="eyebrow">Identity</p>
+                <h2>Use face login or standard credentials</h2>
+                <p>Register once with a clear face sample, then come back with either webcam verification or your email and password.</p>
+            </article>
+            <article class="feature-card accent-teal">
+                <p class="eyebrow">Publishing</p>
+                <h2>Share updates without a noisy public feed</h2>
+                <p>Publish thoughts, images, and video clips inside a smaller network that feels personal and easier to manage.</p>
+            </article>
+            <article class="feature-card accent-gold">
+                <p class="eyebrow">Privacy</p>
+                <h2>Keep direct messages permission-based</h2>
+                <p>People connect first, then chat after approval. That gives every conversation a clear access boundary.</p>
+            </article>
+        </section>
+
+        <section class="landing-footer-note">
+            <p>Built for real member profiles, controlled access, and a calmer social experience.</p>
+        </section>
+    </main>
+</body>
+</html>

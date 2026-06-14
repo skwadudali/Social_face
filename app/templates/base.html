@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SocialFace{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="site-shell">
+        <header class="topbar">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark">SF</span>
+                <span class="brand-copy">
+                    <span>SocialFace</span>
+                    <small>Private network with face sign-in</small>
+                </span>
+            </a>
+            <nav class="nav-links">
+                {% if current_user.is_authenticated %}
+                    <span class="nav-chip">@{{ current_user.username }}</span>
+                    <a href="{{ url_for('social.feed') }}">Feed</a>
+                    <a href="{{ url_for('social.profile', username=current_user.username) }}">Profile</a>
+                    <a href="{{ url_for('social.requests_view') }}">Requests</a>
+                    <a href="{{ url_for('social.messages') }}">Messages</a>
+                    {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin.dashboard') }}">Admin</a>
+                    {% endif %}
+                    <form action="{{ url_for('auth.logout') }}" method="post">
+                        <button type="submit">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('auth.signup') }}">Sign up</a>
+                    <a href="{{ url_for('auth.login') }}">Email login</a>
+                    <a href="{{ url_for('auth.face_login') }}">Face login</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        <main class="page-shell">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        const captureWidgets = document.querySelectorAll('[data-camera-root]');
+        captureWidgets.forEach((root) => {
+            const video = root.querySelector('[data-camera-video]');
+            const canvas = root.querySelector('[data-camera-canvas]');
+            const scope = root.closest('form, section') || root;
+            const hiddenInput = scope.querySelector('[data-camera-image]');
+            const startButton = root.querySelector('[data-camera-start]');
+            const captureButton = root.querySelector('[data-camera-capture]');
+            const status = root.querySelector('[data-camera-status]');
+
+            if (!video || !canvas || !hiddenInput || !startButton || !captureButton) {
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (status) {
+                    status.textContent = 'Camera access is not supported in this browser.';
+                }
+                return;
+            }
+
+            let stream = null;
+
+            startButton.addEventListener('click', async () => {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    video.srcObject = stream;
+                    await video.play();
+                    if (status) {
+                        status.textContent = 'Camera is live. Capture a frame when ready.';
+                    }
+                } catch (error) {
+                    console.error(error);
+                    if (status) {
+                        status.textContent = 'Camera permission was blocked or no device was found.';
+                    }
+                }
+            });
+
+            captureButton.addEventListener('click', () => {
+                if (!stream) {
+                    if (status) {
+                        status.textContent = 'Start the camera before capturing.';
+                    }
+                    return;
+                }
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const context = canvas.getContext('2d');
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                hiddenInput.value = canvas.toDataURL('image/jpeg', 0.82);
+                canvas.style.display = 'block';
+                if (status) {
+                    status.textContent = 'Face frame captured. Submit the form to use it.';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

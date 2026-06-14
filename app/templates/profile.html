@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}@{{ profile_user.username }} | SocialFace{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-wide">
+    <div>
+        <p class="eyebrow">Profile</p>
+        <h1 class="page-title">@{{ profile_user.username }}</h1>
+        <p class="page-copy">View profile details, recent posts, and connection status in one place.</p>
+    </div>
+    <div class="hero-stat-band">
+        <div class="hero-stat-card">
+            <span>Posts</span>
+            <strong>{{ posts|length }}</strong>
+        </div>
+        <div class="hero-stat-card">
+            <span>Joined</span>
+            <strong>{{ profile_user.joined_at.strftime('%Y') }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="grid-hero app-grid">
+    <article class="panel profile-panel">
+        <p class="eyebrow">Profile</p>
+        <h2>{{ profile_user.name }}</h2>
+        <p class="muted">@{{ profile_user.username }} · Joined {{ profile_user.joined_at.strftime('%b %d, %Y') }}</p>
+        {% if profile_user.profile_image %}
+            <img class="avatar" src="{{ url_for('static', filename=profile_user.profile_image) }}" alt="Profile image">
+        {% endif %}
+        <p>{{ profile_user.bio or 'No bio yet.' }}</p>
+        {% if current_user.id != profile_user.id %}
+            <div class="inline-actions">
+                {% if current_user.is_connected_with(profile_user.id) %}
+                    <a class="button" href="{{ url_for('social.chat', username=profile_user.username) }}">Message</a>
+                {% elif not current_user.pending_request_with(profile_user.id) %}
+                    <form action="{{ url_for('social.send_request', user_id=profile_user.id) }}" method="post">
+                        <button class="button" type="submit">Send request</button>
+                    </form>
+                {% else %}
+                    <span class="muted">Request pending</span>
+                {% endif %}
+            </div>
+        {% endif %}
+    </article>
+
+    {% if current_user.id == profile_user.id %}
+        <aside class="panel">
+            <p class="eyebrow">Edit profile</p>
+            <h3>Update your account</h3>
+            <form class="field-grid" method="post" enctype="multipart/form-data">
+                <label>
+                    Name
+                    <input name="name" value="{{ profile_user.name }}">
+                </label>
+                <label>
+                    Bio
+                    <textarea name="bio">{{ profile_user.bio }}</textarea>
+                </label>
+                <label>
+                    New password
+                    <input type="password" name="new_password">
+                </label>
+                <label>
+                    Profile photo
+                    <input type="file" name="profile_photo" accept="image/*">
+                </label>
+                <label>
+                    Replace face registration photo
+                    <input type="file" name="face_photo" accept="image/*">
+                </label>
+                <input type="hidden" name="camera_image" data-camera-image>
+                <div class="camera-box" data-camera-root>
+                    <video class="camera-preview" data-camera-video playsinline muted></video>
+                    <canvas class="camera-canvas" data-camera-canvas></canvas>
+                    <p class="muted" data-camera-status>Start the camera to refresh your face registration.</p>
+                    <div class="hero-actions">
+                        <button class="button button-secondary" type="button" data-camera-start>Start camera</button>
+                        <button class="button" type="button" data-camera-capture>Capture face</button>
+                    </div>
+                </div>
+                <button class="button" type="submit">Save changes</button>
+            </form>
+        </aside>
+    {% endif %}
+</section>
+
+<section class="feed-list">
+    {% for post in posts %}
+        <article class="panel post-card">
+            <div class="muted">{{ post.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+            {% if post.body %}
+                <p class="post-body">{{ post.body }}</p>
+            {% endif %}
+            {% if post.media_filename and post.media_type == 'image' %}
+                <img class="post-media" src="{{ url_for('static', filename=post.media_filename) }}" alt="Post media">
+            {% elif post.media_filename and post.media_type == 'video' %}
+                <video class="post-media" controls>
+                    <source src="{{ url_for('static', filename=post.media_filename) }}">
+                </video>
+            {% endif %}
+        </article>
+    {% else %}
+        <section class="panel">
+            <h3>No posts yet</h3>
+            <p class="muted">This user has not shared any posts yet.</p>
+        </section>
+    {% endfor %}
+</section>
+{% endblock %}

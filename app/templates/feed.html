@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Feed | SocialFace{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-wide">
+    <div>
+        <p class="eyebrow">Home feed</p>
+        <h1 class="page-title">Updates from people in your network.</h1>
+        <p class="page-copy">Share posts, check recent activity, and discover other members without the noise of a public platform.</p>
+    </div>
+    <div class="hero-stat-band">
+        <div class="hero-stat-card">
+            <span>Posts live</span>
+            <strong>{{ posts|length }}</strong>
+        </div>
+        <div class="hero-stat-card">
+            <span>People to meet</span>
+            <strong>{{ suggestions|length }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="grid-hero app-grid">
+    <article class="panel composer-panel">
+        <p class="eyebrow">New post</p>
+        <h2>Share text, photos, or videos</h2>
+        <p class="muted">Add a quick update, attach media, and publish it to your community feed.</p>
+        <form class="field-grid" method="post" enctype="multipart/form-data">
+            <label>
+                Caption or post text
+                <textarea name="body" placeholder="What do you want to share?"></textarea>
+            </label>
+            <label>
+                Media upload
+                <input type="file" name="media" accept="image/*,video/*">
+            </label>
+            <button class="button" type="submit">Publish</button>
+        </form>
+    </article>
+    <aside class="panel discover-panel">
+        <p class="eyebrow">Members</p>
+        <h3>Find people to connect with</h3>
+        <div class="mini-stat-grid">
+            <div class="mini-stat">
+                <span>Posts</span>
+                <strong>{{ posts|length }}</strong>
+            </div>
+            <div class="mini-stat">
+                <span>People</span>
+                <strong>{{ suggestions|length }}</strong>
+            </div>
+        </div>
+        <div class="user-list">
+            {% for user in suggestions %}
+                <div class="user-tile">
+                    <div>
+                        <strong>@{{ user.username }}</strong>
+                        <div class="muted">{{ user.name }}</div>
+                    </div>
+                    <div class="inline-actions">
+                        <a class="pill-link" href="{{ url_for('social.profile', username=user.username) }}">View</a>
+                        {% if not current_user.is_connected_with(user.id) and not current_user.pending_request_with(user.id) %}
+                            <form action="{{ url_for('social.send_request', user_id=user.id) }}" method="post">
+                                <button class="pill-button" type="submit">Connect</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <p class="muted">No other users yet.</p>
+            {% endfor %}
+        </div>
+    </aside>
+</section>
+
+<section class="feed-list">
+    {% for post in posts %}
+        <article class="panel post-card">
+            <div class="post-head">
+                <div>
+                    <a class="post-author" href="{{ url_for('social.profile', username=post.author.username) }}">@{{ post.author.username }}</a>
+                    <div class="muted">{{ post.author.name }} · {{ post.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+                </div>
+            </div>
+
+            {% if post.body %}
+                <p class="post-body">{{ post.body }}</p>
+            {% endif %}
+
+            {% if post.media_filename and post.media_type == 'image' %}
+                <img class="post-media" src="{{ url_for('static', filename=post.media_filename) }}" alt="Post media">
+            {% elif post.media_filename and post.media_type == 'video' %}
+                <video class="post-media" controls>
+                    <source src="{{ url_for('static', filename=post.media_filename) }}">
+                </video>
+            {% endif %}
+
+            <section class="comments-block">
+                <h4>Comments</h4>
+                <div class="comment-list">
+                    {% for comment in post.comments|sort(attribute='created_at', reverse=true) %}
+                        <div class="comment-row">
+                            <strong>@{{ comment.author.username }}</strong>
+                            <span>{{ comment.body }}</span>
+                        </div>
+                    {% else %}
+                        <p class="muted">No comments yet.</p>
+                    {% endfor %}
+                </div>
+                <form class="inline-form" action="{{ url_for('social.add_comment', post_id=post.id) }}" method="post">
+                    <input name="body" placeholder="Write a comment">
+                    <button class="pill-button" type="submit">Comment</button>
+                </form>
+            </section>
+        </article>
+    {% else %}
+        <section class="panel empty-state-panel">
+            <img class="empty-state-illustration" src="{{ url_for('static', filename='illustrations/socialface-scene.svg') }}" alt="Abstract empty feed illustration">
+            <h3>No posts yet</h3>
+            <p class="muted">Be the first person to post something to the network.</p>
+        </section>
+    {% endfor %}
+</section>
+{% endblock %}

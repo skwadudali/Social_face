@@ -1,0 +1,60 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Admin Messages | SocialFace{% endblock %}
+
+{% block admin_content %}
+<section class="panel admin-card">
+    <div class="section-head stacked-head">
+        <div>
+            <p class="eyebrow">Private channel oversight</p>
+            <h1 class="admin-page-title">Messages</h1>
+            <p class="muted">Metadata is shown by default. Full bodies appear only when explicitly enabled in this view.</p>
+        </div>
+        <form class="admin-filters" method="get">
+            <input type="search" name="q" value="{{ search_term }}" placeholder="Search sender or receiver{% if show_body %} or message body{% endif %}">
+            <select name="read">
+                <option value="all" {% if read_filter == 'all' %}selected{% endif %}>All states</option>
+                <option value="unread" {% if read_filter == 'unread' %}selected{% endif %}>Unread</option>
+                <option value="read" {% if read_filter == 'read' %}selected{% endif %}>Read</option>
+            </select>
+            <select name="sort">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+            </select>
+            <label class="check-row compact-check">
+                <input type="checkbox" name="show" value="body" {% if show_body %}checked{% endif %}>
+                <span>Show bodies</span>
+            </label>
+            <button class="button" type="submit">Apply</button>
+        </form>
+    </div>
+
+    {% if show_body %}
+        <p class="admin-warning">Admin-only body view is enabled for this page load.</p>
+    {% endif %}
+
+    <div class="admin-list">
+        {% for message in messages_list %}
+            <article class="admin-list-row stacked panel-flat">
+                <div class="admin-list-copy">
+                    <strong>@{{ message.sender.username }} to @{{ message.receiver.username }}</strong>
+                    <div class="muted">{{ message.created_at.strftime('%b %d, %Y %H:%M') }} · {% if message.read_at %}Read {{ message.read_at.strftime('%b %d, %Y %H:%M') }}{% else %}Unread{% endif %}</div>
+                    {% if show_body %}
+                        <p>{{ message.body }}</p>
+                    {% endif %}
+                </div>
+                <form action="{{ url_for('admin.delete_message', message_id=message.id) }}" method="post" onsubmit="return confirm('Delete this message?');">
+                    <button class="pill-button button-danger" type="submit">Delete</button>
+                </form>
+            </article>
+        {% else %}
+            <div class="admin-empty">
+                <h3>No messages matched this view</h3>
+                <p class="muted">Adjust filters to inspect more private-message metadata.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% include "admin/_pagination.html" %}
+</section>
+{% endblock %}

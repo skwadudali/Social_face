@@ -1,0 +1,67 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Admin Posts | SocialFace{% endblock %}
+
+{% block admin_content %}
+<section class="panel admin-card">
+    <div class="section-head stacked-head">
+        <div>
+            <p class="eyebrow">Content moderation</p>
+            <h1 class="admin-page-title">Posts</h1>
+            <p class="muted">Inspect recent publishing activity, media mix, and remove inappropriate content.</p>
+        </div>
+        <form class="admin-filters" method="get">
+            <input type="search" name="q" value="{{ search_term }}" placeholder="Search post text or author">
+            <select name="media">
+                <option value="all" {% if media_filter == 'all' %}selected{% endif %}>All media</option>
+                <option value="text" {% if media_filter == 'text' %}selected{% endif %}>Text</option>
+                <option value="image" {% if media_filter == 'image' %}selected{% endif %}>Images</option>
+                <option value="video" {% if media_filter == 'video' %}selected{% endif %}>Video</option>
+            </select>
+            <select name="sort">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+            </select>
+            <button class="button" type="submit">Apply</button>
+        </form>
+    </div>
+
+    <div class="admin-feed-grid">
+        {% for post in posts %}
+            <article class="panel admin-feed-card">
+                <div class="section-head compact-head">
+                    <div>
+                        <strong>@{{ post.author.username }}</strong>
+                        <div class="muted">{{ post.author.name }} · {{ post.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+                    </div>
+                    <div class="status-stack">
+                        {% if post.created_at >= recent_threshold %}<span class="status-badge warm">Recent</span>{% endif %}
+                        <span class="status-badge neutral">{{ post.media_type }}</span>
+                    </div>
+                </div>
+                <p>{{ post.body or 'Media-only post.' }}</p>
+                {% if post.media_filename and post.media_type == 'image' %}
+                    <img class="admin-preview-media" src="{{ url_for('static', filename=post.media_filename) }}" alt="Post media">
+                {% elif post.media_filename and post.media_type == 'video' %}
+                    <video class="admin-preview-media" controls>
+                        <source src="{{ url_for('static', filename=post.media_filename) }}">
+                    </video>
+                {% endif %}
+                <div class="inline-actions admin-actions">
+                    <a class="pill-link" href="{{ url_for('social.profile', username=post.author.username) }}">Open author</a>
+                    <form action="{{ url_for('admin.delete_post', post_id=post.id) }}" method="post" onsubmit="return confirm('Remove this post?');">
+                        <button class="pill-button button-danger" type="submit">Delete</button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <div class="admin-empty">
+                <h3>No posts matched this view</h3>
+                <p class="muted">Broaden the search or remove filters to see more content.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% include "admin/_pagination.html" %}
+</section>
+{% endblock %}
